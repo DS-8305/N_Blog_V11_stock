@@ -1,3 +1,4 @@
+import { sectionHeadings } from './sectionHeadings.js';
 import {createSourcePost} from './sourcePost.js';
 import {FIVE_TITLES_SINCE} from './titleDiversity.js';
 import {createReaderPost} from './readerFocused.js';
@@ -5,7 +6,7 @@ import {supportedClaimTexts} from './factPresentation.js';
 import {rolesFor,imageLayoutFor} from '../domain/imageLayout.js';
 import type {JobRequest} from '../domain/job.js';
 import type {FactDocument} from '../domain/stock.js';
-import {sectionHeadings,articleText,type PostDocument,type PostBlock} from '../domain/post.js';
+import {articleText,type PostDocument,type PostBlock} from '../domain/post.js';
 import {requiredRoles,type AssetManifest} from '../domain/asset.js';
 import {money,numberText,quoteLabel} from '../render/cards.js';
 export function claimTexts(f:FactDocument):Record<string,string[]> {
@@ -24,10 +25,11 @@ export function createPost(request:JobRequest,f:FactDocument,assets:AssetManifes
  ];
  const ids=[[f.overview.factId],[f.marketCap.factId],[f.range52w.factId,f.quote.factId],[f.business.factId],[f.outlook.factId]];
  const blocks:PostBlock[]=[{kind:'paragraph',text:`${name} 주식이 궁금하다면 회사가 하는 일부터 차근차근 살펴봐요. 아래 수치는 표시한 기준일의 자료예요.`,factIds:[],claims:[]}];
+ const headings=sectionHeadings(f);
  for(const [i,role]of rolesFor(request).entries()){
   const asset=assets.assets.find(a=>a.role===role);if(!asset)throw Error('needs_user:five_images_required');
   const factIds=ids[i]!,claims=factIds.flatMap(factId=>texts[factId]!.map(text=>({text,factId})));
-  blocks.push({kind:'heading',text:sectionHeadings[i]!,factIds:[],claims:[]},{kind:'image',assetId:asset.assetId},{kind:'caption',assetId:asset.assetId,text:asset.caption,factIds:asset.factIds},{kind:'paragraph',text:paragraphs[i]!,factIds,claims});
+  blocks.push({kind:'heading',text:headings[i]!,factIds:[],claims:[]},{kind:'image',assetId:asset.assetId},{kind:'caption',assetId:asset.assetId,text:asset.caption,factIds:asset.factIds},{kind:'paragraph',text:paragraphs[i]!,factIds,claims});
  }
  blocks.push({kind:'source',text:sourcesText(f)});
  const titleCandidates=[`${name}, 어떤 회사인지 처음부터 알아봐요`,`${name} 주식 읽기, 사업부터 기업 규모까지`,`${name} 기업 소개, 주요 사업을 살펴봐요`,`${name} 시가총액과 가격 범위를 읽는 법`,`${name} 주식이 궁금할 때 확인할 자료`,`${name} 사업 구조와 앞으로 볼 점`,`${name} 기업 규모와 시장 흐름 살펴보기`].slice(0,request.asOfDate<FIVE_TITLES_SINCE?7:5);

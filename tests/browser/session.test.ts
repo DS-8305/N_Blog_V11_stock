@@ -1,6 +1,21 @@
-import { expect,it } from 'vitest';import { openEditorSession } from '../../src/browser/session.js';
-it('unowned_first_tab_untouched and release keeps editor open',async()=>{
- const user={url:'https://blog.naver.com/my-unfinished-draft',body:'사용자 원고'};const editor={closed:false,currentUrl:'about:blank',goto:async(url:string)=>{editor.currentUrl=url;},isClosed:()=>editor.closed,close:async()=>{editor.closed=true;}};
- const context={newPage:async()=>editor,pages:()=>[user,editor]};let detached=false,unlocked=false;const session=await openEditorSession({cdpEndpoint:'http://127.0.0.1:9222',profilePath:'test',jobId:'job'},{connect:async()=>({contexts:()=>[context],close:async()=>{detached=true;}}) as any,lock:async()=>async()=>{unlocked=true;}});
- expect(user).toEqual({url:'https://blog.naver.com/my-unfinished-draft',body:'사용자 원고'});expect(session.editorPage).toBe(editor);await session.release();expect(editor.closed).toBe(false);expect(detached&&unlocked).toBe(true);
+import { expect, it } from 'vitest';
+import { openCollectionSession } from '../../src/browser/session.js';
+import type { Browser } from 'playwright';
+
+it('only closes pages it created and releases the capture lock once',async()=>{
+  let detached = 0, unlocked = 0;
+  const existing = {closed:false};
+  const page = {closed:false, isClosed:()=>page.closed, close:async()=>{page.closed=true;}};
+  const context = {newPage:async()=>page, pages:()=>[existing,page]};
+  const session = await openCollectionSession(
+    {cdpEndpoint:'http://127.0.0.1:9223',profilePath:'test',jobId:'job'},
+    {connect:async()=>({contexts:()=>[context],close:async()=>{detached++;}} as unknown as Browser),
+     lock:async()=>async()=>{unlocked++;}}
+  );
+  expect(session.pages).toHaveLength(0);
+  expect(await session.newPage()).toBe(page);
+  await session.release();
+  await session.release();
+  expect([existing.closed,page.closed,detached,unlocked]).toEqual([false,true,1,1]);
+  await expect(session.newPage()).rejects.toThrow('session_released');
 });

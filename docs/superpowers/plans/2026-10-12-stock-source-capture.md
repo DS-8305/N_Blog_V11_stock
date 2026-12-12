@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 새 V11 작업에서 실제 자료 화면 5장과 근거 기반 제목·본문을 준비하고, 검토한 결과를 네이버 임시저장 흐름에 전달한다.
+**Goal:** 새 V11 작업에서 실제 자료 화면 5장과 근거 기반 제목·본문을 준비하고, 검토한 결과를 로컬 패키지로 내보낸다.
 
-**Architecture:** 작업별 이미지 모드로 기존 카드·AI 작업과 새 캡처 작업을 구분한다. 캡처 설정·화면 증거는 금융 제공자와 별도로 검토·저장하며 원고 준비 단계에서 양쪽 근거를 결합한다. 네이버페이 공통 프로필과 확인한 회사별 영역 설정을 사용하고 기존 입력 이벤트·저장 확인 코어를 유지한다.
+**Architecture:** 작업별 이미지 모드로 기존 카드·AI 작업과 새 캡처 작업을 구분한다. 캡처 설정·화면 증거는 금융 제공자와 별도로 검토·저장하며 원고 준비 단계에서 양쪽 근거를 결합한다. 네이버페이 공통 프로필과 확인한 회사별 영역 설정을 사용하고 원고와 이미지의 검토 기록을 확인한다.
 
 **Tech Stack:** Windows 11, Node >=22.12.0, pnpm 11, TypeScript, Playwright 1.61.1, sharp 0.35.4, Vitest 2.1.9. 추가 런타임 의존성 없음.
 
@@ -20,7 +20,7 @@
 - 본문·소제목·캡션·출처 합계 기본 800–1000자, 제목 후보 7개, 태그 5개, native 캡션. 사용자 지정 우선.
 - 실제 사진·데이터·브라우저 프로필·계정 자료·실행 로그는 ignored .runtime/ 또는 workspaces/.
 - 입력 또는 저장한 작업은 변경 금지. 불확실 입력·저장 재전송 금지. 공개 발행 없음.
-- 기본 CDP=http://127.0.0.1:9223. 실제 Chrome·사이트 검증과 모의 검증을 별도로 기록한다.
+- 자료 캡처 전용 CDP=http://127.0.0.1:9223. 실제 Chrome·사이트 검증과 모의 검증을 별도로 기록한다.
 
 ## Review Focus
 
@@ -143,33 +143,8 @@
 - [ ] Verify: 위 테스트·기존 editorial/workflow·저장된 legacy fixture fingerprint → PASS.
 - [ ] Commit: feat: improve evidence based stock editorial output.
 
-## Task 5: CLI·문서·입력 회귀와 전달
+## Task 5 — CLI와 내보내기 검증
 
-**Files:** Create src/cli/captureCommands.ts, postCommands.ts, tests/cli/sourceCaptureCommands.test.ts, tests/automation/sourceDraft.test.ts; Modify src/cli/main.ts, sourceCommands.ts, README.md, AGENTS.md, docs/data-policy.md, provider-contract.md, validation/implementation-notes.md, validation/live-checks.md.
-
-**Interfaces:**
-- initializeCaptureHints(jobPath:string):Promise<void> → 검토 전 template. 새 job:init의 default는 source 모드, --image-layout legacy_cards로 기존 방식 새 작업도 가능.
-- capture:inspect --job; capture:approve --job --fingerprint --reviewer; capture:run --job --cdp --profile; capture:check --job.
-- post:prepare --job; post:review-basis --job; post:approve --job --fingerprint --reviewer. 기존 assets:approve/draft 명령 유지.
-- 새 실행 순서: job:init → capture 설정 검토/승인 → capture:run → financial source 검토/승인·collect:run → post:prepare → assets:approve → post 검토/승인 → draft:check → draft:run.
-- 기본 CDP 9223, 확인·자료 필요 exit 3, 검수 실패 exit 2, 저장 불확실 exit 4.
-
-- [ ] Red: 새 default·명시적 legacy·잘못된 mode·금융 미준비·누락 검토·변조에 대한 상태/exit를 검사한다. 새 source fixture의 native caption 5개·원본 비율·partial resume·save 1회·persisted reopen·승인 후 수정 차단을 추가한다.
-
-    expect(sourceDraft.events.filter(e=>e.type==='insertImage')).toHaveLength(5);
-    expect(sourceDraft.events.filter(e=>e.type==='setImageCaption')).toHaveLength(5);
-    expect(saveCallsAfterResume).toBe(1);
-
-- [ ] Run: pnpm exec vitest run tests/cli/sourceCaptureCommands.test.ts tests/automation/sourceDraft.test.ts → FAIL.
-- [ ] Implement CLI/docs: 위 함수를 연결하고 금융·캡처·이미지 검토·원고 검토의 상태를 구분한다. 자료·사용권·Chrome이 없을 때 필요한 항목을 구체적으로 안내한다.
-- [ ] Verify full: pnpm test 모두 PASS, pnpm typecheck/build exit 0, node dist/cli.js help에 새 명령·9223 표시.
-- [ ] Verify actual: 사용권 근거와 적합한 CDP가 준비되면 한 종목의 실제 5장·가독성·사진 설명·저장 목록 재열람을 검사한다. 연결이 없으면 실제 단계는 needs_user로 기록한다. 현재 예시 캡처를 게시용 승인 자료로 사용하지 않는다.
-- [ ] Review: 전체 브랜치를 독립 검토한다. 필요한 수정을 반영하고 해당 테스트와 최종 확인을 다시 실행한다.
-- [ ] Commit: feat: wire stock screenshot editorial workflow.
-- [ ] Delivery: 코드·테스트·실제 검증 제한을 보고하고 검토 가능한 브랜치/PR로 전달한다. 만든 PR은 앱에 attach한다. main merge는 사용자 요청 범위에 따른다.
-
-## 실행 전 검토
-
-권장 방식은 현재 codex/stock-source-capture 브랜치에서 직접 구현하는 것이다. 다섯 task가 같은 작업·이미지·검토 계약을 공유하므로 한 세션에서 연결하고 마지막에 독립 검토하는 편이 적합하다. 별도 작업 사본을 추가하지 않는 선택을 함께 확인한다.
-
-사용자가 이 계획을 검토하고 실행 방식을 선택한 뒤 구현을 시작한다.
+- `job:init` → 캡처 설정 검토·승인 → `capture:run` → 금융 근거 검토·승인 → `collect:run` → `post:prepare` → `assets:approve` → 원고 검토·승인 → `draft:check` → `post:export`.
+- 자료 사이트 캡처용 CDP는 9223이다. 자료나 검토가 부족하면 종료 코드 3, 검증 오류는 2다.
+- 전체 테스트·타입 검사·빌드와 CLI 도움말을 확인한다. 패키지의 본문 범위와 이미지 바이트를 대조한다. 실제 자료 검증은 모의 테스트 결과와 구분한다.

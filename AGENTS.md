@@ -2,7 +2,9 @@
 
 Read docs/data-policy.md before changing collection, financial validation, rendering or writing.
 Keep account data, provider responses, screenshots and job artifacts in ignored workspaces/ or .runtime/.
-Do not publish to Naver. Do not retry a save whose result is uncertain. Reopen the saved draft and compare its title, body, captions and five images before reporting draft_saved.
+자료 준비 → 캡처 → 원고 → 검토 → `post:export` → 사용자가 편집기에서 직접 붙여 넣어 발행.
+
+네이버 로그인·편집기 조작·공개 발행은 하지 않는다. Chrome CDP 9223과 Playwright는 자료 캡처에만 사용한다. 내보내기는 원고 및 이미지 승인을 확인한 뒤 로컬 파일만 만든다.
 Do not substitute fixtures for live financial evidence. Missing evidence, permission, identity, dates or required legacy concept image provenance must stop with needs_user.
 Run pnpm test, pnpm typecheck and pnpm build. Record live checks separately from offline tests.
 
@@ -16,6 +18,9 @@ Article length standard (2026-10-24~): New jobs (asOfDate >= 2026-10-24) require
 Paragraph formatting: 1) '자료 출처' 문구 시작 전 앞 단락에서 한 줄 줄바꿈(빈 줄) 추가, 2) 해시태그 시작 전 앞 단락에서 한 줄 줄바꿈(빈 줄) 추가.
 Titles must follow docs/high-ctr-title-rules.md: core search keyword + 1 single standout verified metric/catalyst + curiosity trigger. Never cram multiple metrics (e.g. 매출·영업익·PER·PBR) into one title. For US stocks, always include both the Korean company name and ticker in parentheses (e.g. '어플라이드 머티어리얼즈(AMAT)'). For price swings, prefer intuitive drop/gain metrics (e.g. '고점 대비 반토막', '3배 급등') over raw price range spans.
 Title candidates: produce exactly 5, each in a DIFFERENT frame (label the frame of each candidate when reporting): 1) 사건 도입형 (e.g. '실적 발표 다음 날, OO에 무슨 일이'), 2) 숫자 대비형 (e.g. '매출 11조인데 주가는 반토막, OO'), 3) 독자 관점형 (e.g. 'OO 들고 있다면 볼 숫자 3가지'), 4) 회의적 질문형 (e.g. 'OO 주가, 다시 오를 수 있을까?'), 5) 기타 1개 (실적 역설형·밸류에이션형 등 위 4개와 겹치지 않는 틀).
-Title endings: the same ending (last comma-separated phrase, e.g. '지금이 바닥일까?', '지금 들어가도 될까?') may appear at most once among the 5 candidates. Before writing, read the titles of the last 10 workspaces/stock-*/state.json and do NOT reuse any of their endings in the selected title; '지금이 바닥일까?' is overused—avoid it unless the user asks. Every number in every candidate must map to a verified fact. Leave playful memes/metaphors for user manual customization. Validation: new jobs (asOfDate >= 2026-10-24) require five_titles_required and no title_ending_repeated; legacy jobs may keep 7 candidates.
-Draft storage limit: Naver SmartEditor draft storage allows up to 99 drafts.
-Post layout addition (2026-10-25~): In editor drafts, append the 5 candidate titles block below the hashtags with a blank line (e.g. \n\n고CTR 제목 후보 5선\n[사건 도입형] ...). The 1,200~1,500 character count standard applies to the core article text (introduction up to source/hashtags).
+Title endings: the same ending (last comma-separated phrase, e.g. '지금이 바닥일까?', '지금 들어가도 될까?') may appear at most once among the 5 candidates. Compare recent local manuscripts and exported articles. Every number in every candidate must map to a verified fact. Leave playful memes/metaphors for user manual customization. Validation: new jobs (asOfDate >= 2026-10-24) require five_titles_required and no title_ending_repeated; legacy jobs may keep 7 candidates.
+도입 문장, 소제목 문구, 마무리 문장, 제목 틀을 글마다 바꾼다. 회사 소개 → 시세와 규모 → 차트와 거래량 → 주요 사업 → 실적과 전망의 다섯 구역과 이미지 순서는 유지하고 종목별로 검증된 사실에 맞춰 소제목을 새로 쓴다.
+
+제목 후보는 `title_candidates.txt`와 `post.txt`의 별도 `[제목 후보]` 구역에만 둔다. 본문은 태그에서 끝난다. 본문에 작업 메모, 후보, 선택 표시, 프레임을 넣지 않는다. 사진 설명은 `checklist.md`에만 기록한다.
+
+최근 10개 글의 도입, 소제목, 마무리, 출처 바로 앞 문장과 제목 끝맺음을 검사한다. 질문형 제목이 7개 이상이면 경고한다. `config/repetition-rules.json`에 있는 상투적 도입·소제목과 금지 표현을 본문에 쓰지 않는다.

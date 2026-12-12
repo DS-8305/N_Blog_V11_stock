@@ -1,7 +1,8 @@
+import { sectionHeadings } from './sectionHeadings.js';
 import type {JobRequest} from '../domain/job.js';
 import type {FactDocument} from '../domain/stock.js';
 import type {AssetManifest} from '../domain/asset.js';
-import {sectionHeadings,type PostDocument,type PostBlock} from '../domain/post.js';
+import {type PostDocument,type PostBlock} from '../domain/post.js';
 import {rolesFor} from '../domain/imageLayout.js';
 import {supportedClaimTexts,readerMoney} from './factPresentation.js';
 import {buildTitleCandidates,selectTitle,type TitleCandidate} from './titles.js';
@@ -38,7 +39,8 @@ export function createReaderPost(request:JobRequest,f:FactDocument,assets:AssetM
   `사업 전망에 대한 의견입니다. ${f.outlook.value.caution.join(' ')} ${f.outlook.value.positive.join(' ')} ${f.outlook.value.growthImpact}`
  ];
  const ids=[[f.overview.factId],[f.quote.factId,f.range52w.factId,f.marketCap.factId,research.factId],[research.factId],[f.business.factId],[f.outlook.factId,f.business.factId]],blocks:PostBlock[]=[{kind:'paragraph',text:intro,factIds:[f.overview.factId,f.business.factId],claims:[{text:overview,factId:f.overview.factId},{text:count,factId:f.business.factId}]}];
- for(const [i,role]of rolesFor(request).entries()){const a=assets.assets.find(a=>a.role===role);if(!a)throw Error('needs_user:five_images_required');const factIds=ids[i]!,claims=factIds.flatMap(factId=>texts[factId]!.filter(text=>paragraphs[i]!.includes(text)).map(text=>({text,factId})));blocks.push({kind:'heading',text:sectionHeadings[i]!,factIds:[],claims:[]},{kind:'image',assetId:a.assetId},{kind:'caption',assetId:a.assetId,text:a.caption,factIds:a.factIds},{kind:'paragraph',text:paragraphs[i]!,factIds,claims});}
+ const headings=sectionHeadings(f);
+ for(const [i,role]of rolesFor(request).entries()){const a=assets.assets.find(a=>a.role===role);if(!a)throw Error('needs_user:five_images_required');const factIds=ids[i]!,claims=factIds.flatMap(factId=>texts[factId]!.filter(text=>paragraphs[i]!.includes(text)).map(text=>({text,factId})));blocks.push({kind:'heading',text:headings[i]!,factIds:[],claims:[]},{kind:'image',assetId:a.assetId},{kind:'caption',assetId:a.assetId,text:a.caption,factIds:a.factIds},{kind:'paragraph',text:paragraphs[i]!,factIds,claims});}
  blocks.push({kind:'source',text:sourcesText(f)});
  const candidates=buildReaderTitles(f),selected=selectTitle(candidates),safeTag=name.replace(/[^\p{L}\p{N}]/gu,''),businessTags=f.business.value.segments.map(s=>s.name.replace(/[^\p{L}\p{N}]/gu,'')).filter(Boolean);
  const tags=[...new Set([safeTag,...businessTags,'기업소개','주식공부','시가총액','사업분석','주가차트','거래량','기업실적','성장전망','주식분석','투자공부'])].slice(0,10);

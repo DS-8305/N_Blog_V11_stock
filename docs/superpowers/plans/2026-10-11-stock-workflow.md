@@ -3,22 +3,22 @@
 > For agentic workers: use superpowers:executing-plans for inline implementation with a whole-branch review.
 
 **Goal:** Implement the supplied stock blog design in DS-8305/N_Blog_V11_stock main.
-**Architecture:** Use independently validated financial documents, five ordered image assets and a deterministic beginner article. Reuse V10 browser/editor safety code at 2b7f772bdf5817604a3019115a308d8265f962f4; replace its apartment and sheet contracts. Providers require explicit source evidence and permission; live integrations never imply success from fixtures.
+**Architecture:** Use independently validated financial documents, five ordered image assets and a deterministic beginner article. Reuse V10 browser capture code at 2b7f772bdf5817604a3019115a308d8265f962f4; replace its apartment and sheet contracts. Providers require explicit source evidence and permission; live integrations never imply success from fixtures.
 **Tech stack:** Node >=22.12, pnpm 11.12.0, TypeScript, Playwright CDP, sharp, Vitest.
 **Spec:** ../../v11_stock_implementation_spec.md (reference; user's target repository takes precedence over its new-repository commands).
 
 ## Global constraints
 - Five PNG roles, cards 1200 x 1200, exact source values, no inferred rank or clamped out-of-range marker.
 - Seven titles, five headings and tags, 800–1000 characters including spaces by default.
-- No public publish, uncertain save retry, prior draft deletion or sheet modification.
+- No public publish, blog login, prior draft deletion or sheet modification.
 - Source and job inputs remain ignored; public target repository visibility is preserved.
 
 ## Review focus
 - A provider file edited after review must invalidate collection and existing checkpoints.
 - Future/stale dates, cross-market identity and inconsistent adjustment bases must stop before rendering.
 - Symlink/path escape must never let a job read an asset outside itself.
-- Mutated post claims or additional image roles must stop before editor input.
-- Input interrupted before its acknowledgement must never duplicate the last event on resume.
+- Mutated post claims or additional image roles must stop before local export.
+- An existing output directory must be left intact.
 
 ### Task 1: M0–M2 data contracts
 Files: src/domain/{stock,asset,post,job,validation,bundle}.ts, src/providers/{types,registry,reviewedFile}.ts, src/state/*.ts; tests/domain/*.test.ts.
@@ -36,11 +36,11 @@ Interfaces: renderJob(jobPath): Promise<Result>; validateAssets(jobPath, facts, 
 - [x] Inspect rendered PNGs and run integrity tests.
 - [x] Commit image pipeline.
 
-### Task 3: M6 article and safe editor input
-Files: src/editorial/{createPost,postValidation,compileDraft,loadBundle}.ts, src/automation/*.ts, src/cli/*.ts; tests/editorial and automation.
-Interfaces: createPost(request, facts, assets): PostDocument; compileDraft(jobPath,bundle,report): PreparedDraft; runDraft(jobPath,options): Promise<DraftRunResult>.
-- [x] Write failing layout, unsupported claim, source/asset mismatch and save/restart safety tests.
-- [x] Implement article contract and CLI; reuse V10 editor events, native captions, receipt/readback and locks.
+### Task 3: M6 article and local export
+Files: src/editorial/{createPost,postValidation,compileDraft,loadBundle}.ts, src/editorial/exportPost.ts, src/cli/*.ts; tests/editorial and tests/cli.
+Interfaces: `createPost(request, facts, assets)`, `compilePost(bundle, report)` and `exportPost(jobPath, out)`.
+- [x] Write failing layout, unsupported claim, source/asset mismatch and local package safety tests.
+- [x] Implement article contract and CLI; export original images, captions in the checklist and a separate title list.
 - [x] Run complete suite, typecheck, build and offline CLI scenario.
 - [x] Commit workflow and operational docs.
 
